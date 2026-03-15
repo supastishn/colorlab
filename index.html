@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ColorLab v2.0 - Advanced Color Toolkit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;--bg2:#12121a;--bg3:#1a1a26;--bg4:#22222e;
+  --text:#e8e6f0;--text2:#9a97b0;--text3:#6b687a;
+  --accent:#6c5ce7;--accent2:#a29bfe;--accent-glow:rgba(108,92,231,0.25);
+  --success:#00b894;--warn:#fdcb6e;--fail:#e17055;
+  --border:#2a2a3a;--border2:#3a3a4e;
+  --radius:10px;--radius-sm:6px;
+  --mono:'JetBrains Mono',monospace;--sans:'Space Grotesk',sans-serif;
+  --grain:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+}
+html{font-size:15px;scroll-behavior:smooth}
+body{
+  font-family:var(--sans);color:var(--text);background:var(--bg);
+  min-height:100vh;line-height:1.5;overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;background:var(--grain);pointer-events:none;z-index:9999;opacity:0.5;
+}
+
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+h1{font-size:2.2rem;font-weight:700;letter-spacing:-0.03em}
+h2{font-size:1.3rem;font-weight:600;letter-spacing:-0.02em;color:var(--accent2)}
+h3{font-size:1rem;font-weight:600;color:var(--text2)}
+
+.app{max-width:1200px;margin:0 auto;padding:1.5rem}
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.5rem 0;border-bottom:1px solid var(--border);margin-bottom:2rem;
+  flex-wrap:wrap;gap:0.75rem;
+}
+header .logo{display:flex;align-items:center;gap:0.75rem}
+header .logo-icon{
+  width:42px;height:42px;border-radius:var(--radius);
+  background:linear-gradient(135deg,var(--accent),#fd79a8,var(--warn));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;font-weight:700;color:#fff;
+  box-shadow:0 4px 20px var(--accent-glow);
+}
+header .tagline{font-size:0.85rem;color:var(--text3)}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+
+.panel{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.25rem;position:relative;overflow:hidden;
+  animation:fadeUp 0.5s ease both;
+}
+.panel::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),#fd79a8,var(--warn));opacity:0.6;
+}
+.panel h2{margin-bottom:1rem;font-size:1.1rem}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+input[type="text"],input[type="number"],textarea,select{
+  width:100%;padding:0.6rem 0.8rem;background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius-sm);color:var(--text);font-family:var(--mono);font-size:0.85rem;
+  outline:none;transition:border-color 0.2s;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+label{font-size:0.8rem;color:var(--text2);display:block;margin-bottom:0.3rem;font-weight:500}
+
+.btn{
+  display:inline-flex;align-items:center;gap:0.4rem;
+  padding:0.5rem 1rem;border:1px solid var(--border);border-radius:var(--radius-sm);
+  background:var(--bg3);color:var(--text);font-family:var(--sans);font-size:0.8rem;
+  cursor:pointer;transition:all 0.2s;font-weight:500;
+}
+.btn:hover{border-color:var(--accent);background:var(--bg4);color:var(--accent2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#7c6cf7;box-shadow:0 4px 16px var(--accent-glow)}
+.btn.sm{padding:0.3rem 0.6rem;font-size:0.75rem}
+.btn.copied{background:var(--success);border-color:var(--success);color:#fff}
+
+.color-preview-large{
+  width:100%;height:120px;border-radius:var(--radius);border:2px solid var(--border);
+  position:relative;overflow:hidden;transition:background-color 0.3s;
+  box-shadow:inset 0 0 60px rgba(0,0,0,0.3);
+}
+.color-preview-large .hex-overlay{
+  position:absolute;bottom:8px;right:10px;font-family:var(--mono);font-size:0.85rem;
+  color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.8);font-weight:600;
+}
+
+.format-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0.5rem 0;border-bottom:1px solid var(--border);
+}
+.format-row:last-child{border-bottom:none}
+.format-label{font-size:0.75rem;color:var(--text3);text-transform:uppercase;font-weight:600;min-width:50px}
+.format-value{font-family:var(--mono);font-size:0.85rem;color:var(--text);flex:1;margin:0 0.5rem}
+
+.harmony-group{margin-bottom:1rem}
+.harmony-group h3{margin-bottom:0.5rem;font-size:0.85rem}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.swatch{
+  width:48px;height:48px;border-radius:var(--radius-sm);border:2px solid var(--border);
+  cursor:pointer;transition:all 0.2s;position:relative;
+}
+.swatch:hover{transform:scale(1.12);border-color:var(--accent);z-index:1}
+.swatch .swatch-tip{
+  display:none;position:absolute;bottom:-28px;left:50%;transform:translateX(-50%);
+  font-family:var(--mono);font-size:0.65rem;color:var(--text);background:var(--bg4);
+  padding:2px 6px;border-radius:3px;white-space:nowrap;z-index:2;
+}
+.swatch:hover .swatch-tip{display:block}
+
+.contrast-result{
+  display:flex;align-items:center;gap:1rem;margin:1rem 0;
+  padding:1rem;background:var(--bg3);border-radius:var(--radius-sm);
+}
+.contrast-ratio{font-size:2rem;font-weight:700;font-family:var(--mono)}
+.contrast-badges{display:flex;flex-direction:column;gap:4px}
+.badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 8px;border-radius:4px;font-size:0.7rem;font-weight:600;
+}
+.badge.pass{background:rgba(0,184,148,0.15);color:var(--success);border:1px solid rgba(0,184,148,0.3)}
+.badge.fail{background:rgba(225,112,85,0.15);color:var(--fail);border:1px solid rgba(225,112,85,0.3)}
+
+.contrast-preview{
+  padding:1.5rem;border-radius:var(--radius-sm);text-align:center;
+  font-size:1.1rem;font-weight:600;border:1px solid var(--border);
+}
+
+.sim-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.sim-card{
+  padding:0.75rem;border-radius:var(--radius-sm);background:var(--bg3);
+  border:1px solid var(--border);transition:border-color 0.2s;cursor:pointer;
+}
+.sim-card:hover{border-color:var(--accent)}
+.sim-card .sim-swatch{
+  width:100%;height:60px;border-radius:4px;margin-bottom:0.5rem;border:1px solid var(--border);
+  position:relative;overflow:hidden;
+}
+.sim-card .sim-swatch .sim-compare{
+  position:absolute;right:0;top:0;bottom:0;width:40%;
+  border-left:2px dashed rgba(255,255,255,0.3);
+}
+.sim-card .sim-label{font-size:0.75rem;color:var(--text2);font-weight:600}
+.sim-card .sim-hex{font-family:var(--mono);font-size:0.75rem;color:var(--text)}
+.sim-card .sim-info{font-size:0.65rem;color:var(--text3);margin-top:2px}
+.sim-card .sim-diff{
+  font-size:0.65rem;margin-top:4px;padding:2px 6px;border-radius:3px;
+  display:inline-block;
+}
+.sim-diff.low{background:rgba(0,184,148,0.15);color:var(--success)}
+.sim-diff.med{background:rgba(253,203,110,0.15);color:var(--warn)}
+.sim-diff.high{background:rgba(225,112,85,0.15);color:var(--fail)}
+
+.wheel-container{display:flex;flex-direction:column;align-items:center;gap:1rem}
+.wheel-canvas{cursor:crosshair;border-radius:50%;border:2px solid var(--border)}
+.wheel-sliders{width:100%;display:flex;flex-direction:column;gap:0.5rem}
+.slider-row{display:flex;align-items:center;gap:0.5rem}
+.slider-row label{min-width:80px;font-size:0.8rem}
+.slider-row input[type="range"]{flex:1;accent-color:var(--accent);height:6px}
+.slider-row .slider-val{font-family:var(--mono);font-size:0.8rem;min-width:40px;text-align:right}
+
+.css-output{
+  background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:1rem;font-family:var(--mono);font-size:0.8rem;color:var(--accent2);
+  white-space:pre;overflow-x:auto;line-height:1.7;max-height:260px;overflow-y:auto;
+}
+.css-var-row{
+  display:flex;align-items:center;gap:0.5rem;padding:0.4rem 0;border-bottom:1px solid var(--border);
+}
+.css-var-row:last-child{border-bottom:none}
+.css-var-swatch{width:28px;height:28px;border-radius:4px;border:1px solid var(--border);flex-shrink:0}
+.css-var-name{font-family:var(--mono);font-size:0.8rem;flex:1}
+.css-var-name input{width:100%;padding:0.3rem 0.5rem}
+
+.history-grid{display:flex;flex-wrap:wrap;gap:6px}
+.history-swatch{
+  width:36px;height:36px;border-radius:4px;border:2px solid var(--border);
+  cursor:pointer;transition:all 0.2s;
+}
+.history-swatch:hover{transform:scale(1.15);border-color:var(--accent)}
+
+.tabs{display:flex;gap:2px;margin-bottom:1rem;flex-wrap:wrap}
+.tab{
+  padding:0.4rem 0.8rem;border-radius:var(--radius-sm) var(--radius-sm) 0 0;
+  background:var(--bg3);color:var(--text3);font-size:0.8rem;cursor:pointer;
+  border:1px solid var(--border);border-bottom:none;font-weight:500;
+  transition:all 0.2s;
+}
+.tab:hover{color:var(--text2)}
+.tab.active{background:var(--bg2);color:var(--accent2);border-color:var(--accent)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+.full-width{grid-column:1/-1}
+
+.named-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));
+  gap:4px;max-height:200px;overflow-y:auto;
+}
+.named-chip{
+  display:flex;align-items:center;gap:4px;padding:3px 6px;
+  border-radius:4px;cursor:pointer;font-size:0.7rem;transition:background 0.2s;
+}
+.named-chip:hover{background:var(--bg4)}
+.named-chip .nc-swatch{width:16px;height:16px;border-radius:3px;border:1px solid var(--border);flex-shrink:0}
+
+.gradient-preview{
+  width:100%;height:80px;border-radius:var(--radius-sm);border:1px solid var(--border);
+  margin:0.75rem 0;
+}
+.gradient-stops{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:0.5rem}
+.gradient-stop{
+  display:flex;align-items:center;gap:4px;padding:4px 8px;
+  background:var(--bg3);border-radius:4px;font-size:0.75rem;
+}
+.gradient-stop input[type="color"]{width:28px;height:24px;padding:1px;cursor:pointer;border:1px solid var(--border);border-radius:3px;background:var(--bg3)}
+.gradient-stop input[type="number"]{width:50px;padding:2px 4px;font-size:0.75rem}
+.gradient-types{display:flex;gap:4px;margin-bottom:0.5rem;flex-wrap:wrap}
+.gradient-type-btn{
+  padding:3px 10px;border-radius:4px;background:var(--bg3);color:var(--text3);
+  border:1px solid var(--border);font-size:0.75rem;cursor:pointer;transition:all 0.2s;
+}
+.gradient-type-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gradient-code{
+  font-family:var(--mono);font-size:0.75rem;color:var(--accent2);
+  background:var(--bg);padding:0.5rem;border-radius:4px;border:1px solid var(--border);
+  word-break:break-all;
+}
+.gradient-presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:0.75rem}
+.gradient-preset{
+  width:48px;height:28px;border-radius:4px;border:2px solid var(--border);
+  cursor:pointer;transition:all 0.2s;
+}
+.gradient-preset:hover{border-color:var(--accent);transform:scale(1.1)}
+
+.shade-strip{display:flex;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border)}
+.shade-cell{
+  flex:1;height:50px;position:relative;cursor:pointer;transition:transform 0.15s;
+}
+.shade-cell:hover{transform:scaleY(1.1);z-index:1}
+.shade-cell .shade-label{
+  position:absolute;bottom:2px;left:50%;transform:translateX(-50%);
+  font-family:var(--mono);font-size:0.55rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,0.8);
+  white-space:nowrap;
+}
+
+.kbd{
+  display:inline-block;padding:1px 6px;border-radius:3px;
+  background:var(--bg3);border:1px solid var(--border);
+  font-family:var(--mono);font-size:0.7rem;color:var(--text3);
+}
+
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9998;
+  align-items:center;justify-content:center;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.5rem;max-width:500px;width:90%;max-height:80vh;overflow-y:auto;
+}
+.modal h2{margin-bottom:1rem}
+.modal textarea{min-height:200px;resize:vertical}
+
+.toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--accent);color:#fff;padding:0.6rem 1.2rem;border-radius:var(--radius);
+  font-size:0.85rem;font-weight:500;pointer-events:none;
+  transition:transform 0.3s ease,opacity 0.3s;opacity:0;z-index:10000;
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+.panel:nth-child(1){animation-delay:0s}
+.panel:nth-child(2){animation-delay:0.05s}
+.panel:nth-child(3){animation-delay:0.1s}
+.panel:nth-child(4){animation-delay:0.15s}
+.panel:nth-child(5){animation-delay:0.2s}
+.panel:nth-child(6){animation-delay:0.25s}
+.panel:nth-child(7){animation-delay:0.3s}
+.panel:nth-child(8){animation-delay:0.35s}
+
+/* Image picker */
+.img-picker-zone{
+  border:2px dashed var(--border2);border-radius:var(--radius);
+  padding:2rem;text-align:center;cursor:pointer;transition:all 0.3s;
+  position:relative;min-height:120px;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:0.5rem;
+}
+.img-picker-zone:hover,.img-picker-zone.dragover{
+  border-color:var(--accent);background:rgba(108,92,231,0.05);
+}
+.img-picker-zone .drop-icon{font-size:2.5rem;opacity:0.5}
+.img-picker-zone .drop-text{font-size:0.85rem;color:var(--text3)}
+.img-picker-zone .drop-hint{font-size:0.7rem;color:var(--text3);opacity:0.6}
+
+.img-canvas-wrap{
+  position:relative;display:none;border-radius:var(--radius);overflow:hidden;
+  border:1px solid var(--border);
+}
+.img-canvas-wrap canvas{
+  display:block;width:100%;cursor:crosshair;
+}
+.img-canvas-wrap .crosshair{
+  position:absolute;pointer-events:none;z-index:2;
+}
+.img-canvas-wrap .crosshair-h,.img-canvas-wrap .crosshair-v{
+  position:absolute;background:rgba(255,255,255,0.4);
+}
+.img-canvas-wrap .crosshair-h{height:1px;left:0;right:0}
+.img-canvas-wrap .crosshair-v{width:1px;top:0;bottom:0}
+.img-loupe{
+  position:absolute;width:80px;height:80px;border-radius:50%;
+  border:3px solid #fff;box-shadow:0 2px 12px rgba(0,0,0,0.5);
+  pointer-events:none;z-index:3;display:none;
+  image-rendering:pixelated;overflow:hidden;
+}
+.img-loupe canvas{position:absolute;top:0;left:0}
+.img-picked-colors{display:flex;flex-wrap:wrap;gap:6px;margin-top:0.75rem}
+.img-picked-color{
+  display:flex;align-items:center;gap:4px;padding:3px 8px;
+  background:var(--bg3);border-radius:4px;font-size:0.75rem;
+  border:1px solid var(--border);cursor:pointer;transition:all 0.2s;
+}
+.img-picked-color:hover{border-color:var(--accent)}
+.img-picked-color .ipc-swatch{
+  width:20px;height:20px;border-radius:3px;border:1px solid var(--border);
+}
+.img-dominant-palette{display:flex;gap:4px;margin-top:0.75rem;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border)}
+.img-dominant-color{
+  flex:1;height:45px;cursor:pointer;position:relative;transition:flex 0.3s;
+}
+.img-dominant-color:hover{flex:2}
+.img-dominant-color .dom-label{
+  position:absolute;bottom:2px;left:50%;transform:translateX(-50%);
+  font-family:var(--mono);font-size:0.55rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,0.8);
+  white-space:nowrap;opacity:0;transition:opacity 0.2s;
+}
+.img-dominant-color:hover .dom-label{opacity:1}
+
+@media(max-width:600px){
+  .app{padding:1rem}
+  h1{font-size:1.6rem}
+  .color-preview-large{height:80px}
+  .swatch{width:38px;height:38px}
+  .contrast-ratio{font-size:1.5rem}
+  .sim-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">CL</div>
+      <div>
+        <h1>ColorLab</h1>
+        <div class="tagline">Advanced color toolkit v2.0</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <button class="btn sm" onclick="clearHistory()" title="Clear history">Clear History</button>
+      <button class="btn primary sm" onclick="randomColor()" title="Random color (R)">&#127922; Random</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- Input & Preview -->
+    <div class="panel">
+      <h2>&#127912; Color Input</h2>
+      <div style="margin-bottom:1rem">
+        <label for="colorInput">Enter any color format</label>
+        <div style="display:flex;gap:6px">
+          <input type="text" id="colorInput" placeholder="#6c5ce7, rgb(108,92,231), hsl(249,75%,63%), coral..." style="flex:1">
+          <input type="color" id="nativePicker" value="#6c5ce7" style="width:42px;height:38px;padding:2px;cursor:pointer;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg3)">
+        </div>
+      </div>
+      <div class="color-preview-large" id="mainPreview" style="background-color:#6c5ce7">
+        <span class="hex-overlay" id="previewHex">#6c5ce7</span>
+      </div>
+      <div style="margin-top:0.75rem">
+        <label>Quick CSS Named Colors</label>
+        <div class="named-grid" id="namedColorsGrid"></div>
+      </div>
+    </div>
+
+    <!-- Conversions -->
+    <div class="panel">
+      <h2>&#128260; Format Conversions</h2>
+      <div id="conversions">
+        <div class="format-row"><span class="format-label">HEX</span><span class="format-value" id="fmtHex">#6c5ce7</span><button class="btn sm" onclick="copyFormat('fmtHex')">Copy</button></div>
+        <div class="format-row"><span class="format-label">RGB</span><span class="format-value" id="fmtRgb">rgb(108, 92, 231)</span><button class="btn sm" onclick="copyFormat('fmtRgb')">Copy</button></div>
+        <div class="format-row"><span class="format-label">HSL</span><span class="format-value" id="fmtHsl">hsl(249, 75%, 63%)</span><button class="btn sm" onclick="copyFormat('fmtHsl')">Copy</button></div>
+        <div class="format-row"><span class="format-label">HSV</span><span class="format-value" id="fmtHsv">hsv(249, 60%, 91%)</span><button class="btn sm" onclick="copyFormat('fmtHsv')">Copy</button></div>
+        <div class="format-row"><span class="format-label">CMYK</span><span class="format-value" id="fmtCmyk">cmyk(53%, 60%, 0%, 9%)</span><button class="btn sm" onclick="copyFormat('fmtCmyk')">Copy</button></div>
+        <div class="format-row"><span class="format-label">HEX8</span><span class="format-value" id="fmtHex8">#6c5ce7ff</span><button class="btn sm" onclick="copyFormat('fmtHex8')">Copy</button></div>
+        <div class="format-row"><span class="format-label">Int</span><span class="format-value" id="fmtInt">7101671</span><button class="btn sm" onclick="copyFormat('fmtInt')">Copy</button></div>
+        <div class="format-row"><span class="format-label">OKLCH</span><span class="format-value" id="fmtOklch">oklch(52.5% 0.198 283.5)</span><button class="btn sm" onclick="copyFormat('fmtOklch')">Copy</button></div>
+        <div class="format-row"><span class="format-label">RGB%</span><span class="format-value" id="fmtRgbPct">rgb(42%, 36%, 91%)</span><button class="btn sm" onclick="copyFormat('fmtRgbPct')">Copy</button></div>
+      </div>
+    </div>
+
+    <!-- Color Wheel -->
+    <div class="panel">
+      <h2>&#127752; Color Wheel</h2>
+      <div class="wheel-container">
+        <canvas id="wheelCanvas" width="220" height="220" class="wheel-canvas"></canvas>
+        <div class="wheel-sliders">
+          <div class="slider-row">
+            <label>Hue</label>
+            <input type="range" id="sliderH" min="0" max="360" value="249">
+            <span class="slider-val" id="valH">249&deg;</span>
+          </div>
+          <div class="slider-row">
+            <label>Saturation</label>
+            <input type="range" id="sliderS" min="0" max="100" value="75">
+            <span class="slider-val" id="valS">75%</span>
+          </div>
+          <div class="slider-row">
+            <label>Lightness</label>
+            <input type="range" id="sliderL" min="0" max="100" value="63">
+            <span class="slider-val" id="valL">63%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Harmonies -->
+    <div class="panel">
+      <h2>&#127912; Color Harmonies</h2>
+      <div id="harmonies">
+        <div class="harmony-group"><h3>Complementary</h3><div class="swatches" id="harmComp"></div></div>
+        <div class="harmony-group"><h3>Analogous</h3><div class="swatches" id="harmAnalog"></div></div>
+        <div class="harmony-group"><h3>Triadic</h3><div class="swatches" id="harmTriad"></div></div>
+        <div class="harmony-group"><h3>Split-Complementary</h3><div class="swatches" id="harmSplit"></div></div>
+        <div class="harmony-group"><h3>Tetradic</h3><div class="swatches" id="harmTetra"></div></div>
+      </div>
+    </div>
+
+    <!-- Contrast Checker -->
+    <div class="panel full-width">
+      <h2>&#9878;&#65039; Contrast Checker</h2>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem">
+        <div style="flex:1;min-width:200px">
+          <label>Foreground</label>
+          <div style="display:flex;gap:6px">
+            <input type="text" id="contrastFg" value="#ffffff" style="flex:1">
+            <input type="color" id="contrastFgPick" value="#ffffff" style="width:42px;height:38px;padding:2px;cursor:pointer;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg3)">
+          </div>
+        </div>
+        <div style="flex:1;min-width:200px">
+          <label>Background</label>
+          <div style="display:flex;gap:6px">
+            <input type="text" id="contrastBg" value="#6c5ce7" style="flex:1">
+            <input type="color" id="contrastBgPick" value="#6c5ce7" style="width:42px;height:38px;padding:2px;cursor:pointer;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg3)">
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-end">
+          <button class="btn primary" onclick="checkContrast()">Check</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:1.5rem;flex-wrap:wrap">
+        <div class="contrast-result" style="flex:1;min-width:240px">
+          <div>
+            <div class="contrast-ratio" id="contrastRatioVal">--</div>
+            <div style="font-size:0.75rem;color:var(--text3)">contrast ratio</div>
+          </div>
+          <div class="contrast-badges" id="contrastBadges">
+            <span class="badge" id="badgeAAnorm">AA Normal: --</span>
+            <span class="badge" id="badgeAAlarge">AA Large: --</span>
+            <span class="badge" id="badgeAAAnorm">AAA Normal: --</span>
+            <span class="badge" id="badgeAAAlarge">AAA Large: --</span>
+          </div>
+        </div>
+        <div class="contrast-preview" id="contrastPreview" style="flex:1;min-width:240px;background:#6c5ce7;color:#ffffff">
+          The quick brown fox jumps over the lazy dog
+        </div>
+      </div>
+    </div>
+
+    <!-- Image Color Picker -->
+    <div class="panel full-width">
+      <h2>&#128247; Image Color Picker</h2>
+      <p style="font-size:0.8rem;color:var(--text3);margin-bottom:0.75rem">Upload an image or drag &amp; drop, then click to pick colors. Auto-extracts dominant palette.</p>
+      <input type="file" id="imgFileInput" accept="image/*" style="display:none">
+      <div class="img-picker-zone" id="imgDropZone" onclick="document.getElementById('imgFileInput').click()">
+        <div class="drop-icon">&#128444;</div>
+        <div class="drop-text">Drop image here or click to upload</div>
+        <div class="drop-hint">PNG, JPG, GIF, WebP, SVG</div>
+      </div>
+      <div class="img-canvas-wrap" id="imgCanvasWrap">
+        <canvas id="imgCanvas"></canvas>
+        <div class="crosshair" id="imgCrosshair" style="display:none">
+          <div class="crosshair-h" id="chH"></div>
+          <div class="crosshair-v" id="chV"></div>
+        </div>
+        <div class="img-loupe" id="imgLoupe">
+          <canvas id="loupeCanvas" width="80" height="80"></canvas>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:0.5rem;flex-wrap:wrap;align-items:center" id="imgToolbar" style="display:none">
+        <button class="btn sm" onclick="document.getElementById('imgFileInput').click()">&#128194; Change Image</button>
+        <button class="btn sm" onclick="clearImagePicks()">Clear Picks</button>
+        <span style="font-size:0.75rem;color:var(--text3)" id="imgPickCount"></span>
+      </div>
+      <div id="imgDominantWrap" style="display:none">
+        <label style="margin-top:0.75rem">Dominant Palette (auto-extracted)</label>
+        <div class="img-dominant-palette" id="imgDominantPalette"></div>
+      </div>
+      <div class="img-picked-colors" id="imgPickedColors"></div>
+    </div>
+
+    <!-- Color Blindness Sim -->
+    <div class="panel full-width">
+      <h2>&#128065; Color Blindness Simulator</h2>
+      <p style="font-size:0.8rem;color:var(--text3);margin-bottom:0.75rem">See how the current color appears to people with different types of color vision deficiency. Click to use simulated color.</p>
+      <div class="sim-grid" id="simGrid"></div>
+    </div>
+
+    <!-- Shades & Tints -->
+    <div class="panel full-width">
+      <h2>&#127752; Shades &amp; Tints</h2>
+      <div style="margin-bottom:0.5rem"><h3 style="font-size:0.8rem">Tints (lighter)</h3></div>
+      <div class="shade-strip" id="tintStrip"></div>
+      <div style="margin:0.75rem 0 0.5rem"><h3 style="font-size:0.8rem">Shades (darker)</h3></div>
+      <div class="shade-strip" id="shadeStrip"></div>
+      <div style="margin:0.75rem 0 0.5rem"><h3 style="font-size:0.8rem">Tones (desaturated)</h3></div>
+      <div class="shade-strip" id="toneStrip"></div>
+    </div>
+
+    <!-- Gradient Generator -->
+    <div class="panel full-width">
+      <h2>&#127912; Gradient Generator</h2>
+      <label>Presets</label>
+      <div class="gradient-presets" id="gradientPresets"></div>
+      <div class="gradient-types">
+        <button class="gradient-type-btn active" onclick="setGradientType('linear')" id="gtLinear">Linear</button>
+        <button class="gradient-type-btn" onclick="setGradientType('radial')" id="gtRadial">Radial</button>
+        <button class="gradient-type-btn" onclick="setGradientType('conic')" id="gtConic">Conic</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem;flex-wrap:wrap">
+        <div class="gradient-stops" id="gradientStops"></div>
+        <button class="btn sm" onclick="addGradientStop()">+ Stop</button>
+        <button class="btn sm" onclick="removeGradientStop()">- Stop</button>
+        <div style="display:flex;align-items:center;gap:4px">
+          <label style="margin:0;min-width:auto">Angle:</label>
+          <input type="number" id="gradientAngle" value="135" min="0" max="360" style="width:60px" oninput="updateGradient()">
+        </div>
+      </div>
+      <div class="gradient-preview" id="gradientPreview"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="gradient-code" id="gradientCode" style="flex:1;margin-right:8px"></div>
+        <button class="btn sm" onclick="copyGradient()">Copy</button>
+      </div>
+    </div>
+
+    <!-- CSS Variable Generator -->
+    <div class="panel">
+      <h2>&#128187; CSS Variable Generator</h2>
+      <div id="cssVarList"></div>
+      <div style="margin-top:0.75rem;display:flex;gap:6px">
+        <button class="btn sm" onclick="addCssVar()">+ Add Color</button>
+        <button class="btn sm" onclick="removeCssVar()">- Remove Last</button>
+      </div>
+      <div style="margin-top:1rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+          <label style="margin:0">Generated CSS</label>
+          <button class="btn sm" onclick="copyCssOutput()">Copy All</button>
+        </div>
+        <div class="css-output" id="cssOutput">:root {
+}</div>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="panel">
+      <h2>&#128336; Recent Colors</h2>
+      <div class="history-grid" id="historyGrid"></div>
+      <div style="margin-top:0.75rem;font-size:0.75rem;color:var(--text3)" id="historyCount">0 colors saved</div>
+    </div>
+
+    <!-- Color Mixer -->
+    <div class="panel full-width">
+      <h2>&#127912; Color Mixer</h2>
+      <p style="font-size:0.8rem;color:var(--text3);margin-bottom:0.75rem">Mix two colors together with adjustable ratio</p>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:1rem">
+        <div style="flex:1;min-width:150px">
+          <label>Color A</label>
+          <div style="display:flex;gap:6px">
+            <input type="text" id="mixColorA" value="#6c5ce7" style="flex:1">
+            <input type="color" id="mixPickA" value="#6c5ce7" style="width:42px;height:38px;padding:2px;cursor:pointer;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg3)">
+          </div>
+        </div>
+        <div style="flex:1;min-width:150px">
+          <label>Color B</label>
+          <div style="display:flex;gap:6px">
+            <input type="text" id="mixColorB" value="#00b894" style="flex:1">
+            <input type="color" id="mixPickB" value="#00b894" style="width:42px;height:38px;padding:2px;cursor:pointer;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg3)">
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;flex:1;min-width:200px">
+          <label style="min-width:auto;margin:0">Mix:</label>
+          <input type="range" id="mixRatio" min="0" max="100" value="50" style="flex:1;accent-color:var(--accent)">
+          <span id="mixRatioVal" style="font-family:var(--mono);font-size:0.8rem;min-width:35px">50%</span>
+        </div>
+        <button class="btn sm" onclick="useMixResult()">Use Result</button>
+      </div>
+      <div style="display:flex;height:60px;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border)">
+        <div id="mixSwatchA" style="flex:1;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:0.75rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,0.8)"></div>
+        <div id="mixSwatchResult" style="flex:2;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:0.85rem;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,0.8)"></div>
+        <div id="mixSwatchB" style="flex:1;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:0.75rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,0.8)"></div>
+      </div>
+      <div style="display:flex;gap:2px;margin-top:0.75rem;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border)" id="mixSteps"></div>
+    </div>
+
+    <!-- Color Info -->
+    <div class="panel full-width">
+      <h2>&#128218; Color Info</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem" id="colorInfo"></div>
+    </div>
+  </div>
+
+  <footer style="text-align:center;padding:2rem 0 1rem;border-top:1px solid var(--border);margin-top:2rem">
+    <div style="font-size:0.8rem;color:var(--text3)">
+      ColorLab v2.0 &bull; Advanced Color Toolkit
+    </div>
+    <div style="font-size:0.7rem;color:var(--text3);margin-top:0.25rem">
+      Built by <a href="https://github.com/riven-aigent" style="color:var(--accent2);text-decoration:none">Riven</a> &bull;
+      All conversions computed client-side &bull; No data sent anywhere
+    </div>
+    <div style="margin-top:0.75rem;display:flex;justify-content:center;gap:1rem;flex-wrap:wrap">
+      <span style="font-size:0.7rem;color:var(--text3)"><span class="kbd">R</span> Random</span>
+      <span style="font-size:0.7rem;color:var(--text3)"><span class="kbd">E</span> Export</span>
+      <span style="font-size:0.7rem;color:var(--text3)"><span class="kbd">Ctrl+K</span> Focus</span>
+    </div>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== COLOR ENGINE =====
+
+const CSS_COLORS = {
+  aliceblue:[240,248,255],antiquewhite:[250,235,215],aqua:[0,255,255],aquamarine:[127,255,212],
+  azure:[240,255,255],beige:[245,245,220],bisque:[255,228,196],black:[0,0,0],
+  blanchedalmond:[255,235,205],blue:[0,0,255],blueviolet:[138,43,226],brown:[165,42,42],
+  burlywood:[222,184,135],cadetblue:[95,158,160],chartreuse:[127,255,0],chocolate:[210,105,30],
+  coral:[255,127,80],cornflowerblue:[100,149,237],cornsilk:[255,248,220],crimson:[220,20,60],
+  cyan:[0,255,255],darkblue:[0,0,139],darkcyan:[0,139,139],darkgoldenrod:[184,134,11],
+  darkgray:[169,169,169],darkgreen:[0,100,0],darkgrey:[169,169,169],darkkhaki:[189,183,107],
+  darkmagenta:[139,0,139],darkolivegreen:[85,107,47],darkorange:[255,140,0],darkorchid:[153,50,204],
+  darkred:[139,0,0],darksalmon:[233,150,122],darkseagreen:[143,188,143],darkslateblue:[72,61,139],
+  darkslategray:[47,79,79],darkslategrey:[47,79,79],darkturquoise:[0,206,209],darkviolet:[148,0,211],
+  deeppink:[255,20,147],deepskyblue:[0,191,255],dimgray:[105,105,105],dimgrey:[105,105,105],
+  dodgerblue:[30,144,255],firebrick:[178,34,34],floralwhite:[255,250,240],forestgreen:[34,139,34],
+  fuchsia:[255,0,255],gainsboro:[220,220,220],ghostwhite:[248,248,255],gold:[255,215,0],
+  goldenrod:[218,165,32],gray:[128,128,128],green:[0,128,0],greenyellow:[173,255,47],
+  grey:[128,128,128],honeydew:[240,255,240],hotpink:[255,105,180],indianred:[205,92,92],
+  indigo:[75,0,130],ivory:[255,255,240],khaki:[240,230,140],lavender:[230,230,250],
+  lavenderblush:[255,240,245],lawngreen:[124,252,0],lemonchiffon:[255,250,205],lightblue:[173,216,230],
+  lightcoral:[240,128,128],lightcyan:[224,255,255],lightgoldenrodyellow:[250,250,210],
+  lightgray:[211,211,211],lightgreen:[144,238,144],lightgrey:[211,211,211],lightpink:[255,182,193],
+  lightsalmon:[255,160,122],lightseagreen:[32,178,170],lightskyblue:[135,206,250],
+  lightslategray:[119,136,153],lightslategrey:[119,136,153],lightsteelblue:[176,196,222],
+  lightyellow:[255,255,224],lime:[0,255,0],limegreen:[50,205,50],linen:[250,240,230],
+  magenta:[255,0,255],maroon:[128,0,0],mediumaquamarine:[102,205,170],mediumblue:[0,0,205],
+  mediumorchid:[186,85,211],mediumpurple:[147,111,219],mediumseagreen:[60,179,113],
+  mediumslateblue:[123,104,238],mediumspringgreen:[0,250,154],mediumturquoise:[72,209,204],
+  mediumvioletred:[199,21,133],midnightblue:[25,25,112],mintcream:[245,255,250],
+  mistyrose:[255,228,225],moccasin:[255,228,181],navajowhite:[255,222,173],navy:[0,0,128],
+  oldlace:[253,245,230],olive:[128,128,0],olivedrab:[107,142,35],orange:[255,165,0],
+  orangered:[255,69,0],orchid:[218,112,214],palegoldenrod:[238,232,170],palegreen:[152,251,152],
+  paleturquoise:[175,238,238],palevioletred:[219,112,147],papayawhip:[255,239,213],
+  peachpuff:[255,218,185],peru:[205,133,63],pink:[255,192,203],plum:[221,160,221],
+  powderblue:[176,224,230],purple:[128,0,128],rebeccapurple:[102,51,153],red:[255,0,0],
+  rosybrown:[188,143,143],royalblue:[65,105,225],saddlebrown:[139,69,19],salmon:[250,128,114],
+  sandybrown:[244,164,96],seagreen:[46,139,87],seashell:[255,245,238],sienna:[160,82,45],
+  silver:[192,192,192],skyblue:[135,206,235],slateblue:[106,90,205],slategray:[112,128,144],
+  slategrey:[112,128,144],snow:[255,250,250],springgreen:[0,255,127],steelblue:[70,130,180],
+  tan:[210,180,140],teal:[0,128,128],thistle:[216,191,216],tomato:[255,99,71],
+  turquoise:[64,224,208],violet:[238,130,238],wheat:[245,222,179],white:[255,255,255],
+  whitesmoke:[245,245,245],yellow:[255,255,0],yellowgreen:[154,205,50]
+};
+
+function parseColor(str) {
+  if (!str) return null;
+  str = str.trim().toLowerCase();
+  if (CSS_COLORS[str]) return CSS_COLORS[str];
+  let m = str.match(/^#?([0-9a-f]{3,8})$/i);
+  if (m) {
+    let h = m[1];
+    if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    if (h.length === 4) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2]+h[3]+h[3];
+    if (h.length === 6 || h.length === 8) {
+      return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+    }
+  }
+  m = str.match(/rgba?\(\s*(\d+)\s*[,\s]\s*(\d+)\s*[,\s]\s*(\d+)/);
+  if (m) return [+m[1], +m[2], +m[3]];
+  m = str.match(/hsla?\(\s*(\d+)\s*[,\s]\s*(\d+)%?\s*[,\s]\s*(\d+)%?/);
+  if (m) return hslToRgb(+m[1], +m[2], +m[3]);
+  m = str.match(/hsv\(\s*(\d+)\s*[,\s]\s*(\d+)%?\s*[,\s]\s*(\d+)%?/);
+  if (m) return hsvToRgb(+m[1], +m[2], +m[3]);
+  m = str.match(/cmyk\(\s*(\d+)%?\s*[,\s]\s*(\d+)%?\s*[,\s]\s*(\d+)%?\s*[,\s]\s*(\d+)%?/);
+  if (m) return cmykToRgb(+m[1], +m[2], +m[3], +m[4]);
+  return null;
+}
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function round(v, d=0) { const f=Math.pow(10,d); return Math.round(v*f)/f; }
+
+function rgbToHsl(r, g, b) {
+  r/=255; g/=255; b/=255;
+  const max=Math.max(r,g,b), min=Math.min(r,g,b);
+  let h=0, s=0, l=(max+min)/2;
+  if (max !== min) {
+    const d=max-min;
+    s = l > 0.5 ? d/(2-max-min) : d/(max+min);
+    if (max===r) h=((g-b)/d+(g<b?6:0))/6;
+    else if (max===g) h=((b-r)/d+2)/6;
+    else h=((r-g)/d+4)/6;
+  }
+  return [round(h*360), round(s*100), round(l*100)];
+}
+
+function hslToRgb(h, s, l) {
+  h/=360; s/=100; l/=100;
+  if (s===0) { const v=round(l*255); return [v,v,v]; }
+  const hue2rgb=(p,q,t)=>{
+    if(t<0)t+=1;if(t>1)t-=1;
+    if(t<1/6)return p+(q-p)*6*t;
+    if(t<1/2)return q;
+    if(t<2/3)return p+(q-p)*(2/3-t)*6;
+    return p;
+  };
+  const q=l<0.5?l*(1+s):l+s-l*s, p=2*l-q;
+  return [round(hue2rgb(p,q,h+1/3)*255), round(hue2rgb(p,q,h)*255), round(hue2rgb(p,q,h-1/3)*255)];
+}
+
+function rgbToHsv(r, g, b) {
+  r/=255; g/=255; b/=255;
+  const max=Math.max(r,g,b), min=Math.min(r,g,b), d=max-min;
+  let h=0, s=max===0?0:d/max, v=max;
+  if (d!==0) {
+    if (max===r) h=((g-b)/d+(g<b?6:0))/6;
+    else if (max===g) h=((b-r)/d+2)/6;
+    else h=((r-g)/d+4)/6;
+  }
+  return [round(h*360), round(s*100), round(v*100)];
+}
+
+function hsvToRgb(h, s, v) {
+  h/=360; s/=100; v/=100;
+  const i=Math.floor(h*6), f=h*6-i, p=v*(1-s), q=v*(1-f*s), t=v*(1-(1-f)*s);
+  let r,g,b;
+  switch(i%6){
+    case 0:r=v;g=t;b=p;break;case 1:r=q;g=v;b=p;break;case 2:r=p;g=v;b=t;break;
+    case 3:r=p;g=q;b=v;break;case 4:r=t;g=p;b=v;break;case 5:r=v;g=p;b=q;break;
+  }
+  return [round(r*255), round(g*255), round(b*255)];
+}
+
+function rgbToCmyk(r, g, b) {
+  if (r===0&&g===0&&b===0) return [0,0,0,100];
+  const c=1-r/255, m=1-g/255, y=1-b/255;
+  const k=Math.min(c,m,y);
+  return [round((c-k)/(1-k)*100), round((m-k)/(1-k)*100), round((y-k)/(1-k)*100), round(k*100)];
+}
+
+function cmykToRgb(c, m, y, k) {
+  c/=100; m/=100; y/=100; k/=100;
+  return [round(255*(1-c)*(1-k)), round(255*(1-m)*(1-k)), round(255*(1-y)*(1-k))];
+}
+
+function rgbToHex(r, g, b) {
+  return '#' + [r,g,b].map(v=>clamp(v,0,255).toString(16).padStart(2,'0')).join('');
+}
+
+function rgbToInt(r,g,b) { return (r<<16)|(g<<8)|b; }
+
+function rgbToPercentRgb(r, g, b) {
+  return 'rgb(' + round(r/255*100) + '%, ' + round(g/255*100) + '%, ' + round(b/255*100) + '%)';
+}
+
+function rgbToOklch(r, g, b) {
+  const lr = r/255, lg = g/255, lb = b/255;
+  const l = 0.4122214708*lr + 0.5363325363*lg + 0.0514459929*lb;
+  const m = 0.2119034982*lr + 0.6806995451*lg + 0.1073969566*lb;
+  const s = 0.0883024619*lr + 0.2817188376*lg + 0.6299787005*lb;
+  const l_ = Math.cbrt(l), m_ = Math.cbrt(m), s_ = Math.cbrt(s);
+  const L = 0.2104542553*l_ + 0.7936177850*m_ - 0.0040720468*s_;
+  const a = 1.9779984951*l_ - 2.4285922050*m_ + 0.4505937099*s_;
+  const bv = 0.0259040371*l_ + 0.7827717662*m_ - 0.8086757660*s_;
+  const C = Math.sqrt(a*a + bv*bv);
+  let H = Math.atan2(bv, a) * 180 / Math.PI;
+  if (H < 0) H += 360;
+  return 'oklch(' + round(L*100,1) + '% ' + round(C,4) + ' ' + round(H,1) + ')';
+}
+
+// ===== COLOR BLINDNESS SIMULATION =====
+// Brettel 1997 + anomalous trichromacy (partial severity)
+function simulateCB(r, g, b, type) {
+  const sR=r/255, sG=g/255, sB=b/255;
+  const lin = v => v <= 0.04045 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4);
+  const lr=lin(sR), lg=lin(sG), lb=lin(sB);
+  let nr, ng, nb;
+
+  // Full dichromacy matrices
+  const matrices = {
+    protanopia:  [0.152286,1.052583,-0.204868, 0.114503,0.786281,0.099216, -0.003882,-0.048116,1.051998],
+    deuteranopia:[0.367322,0.860646,-0.227968, 0.280085,0.672501,0.047413, -0.011820,0.042940,0.968881],
+    tritanopia:  [1.255528,-0.076749,-0.178779, -0.078411,0.930809,0.147602, 0.004733,0.691367,0.303900],
+  };
+
+  if (type === 'achromatopsia') {
+    const gray = 0.2126*lr + 0.7152*lg + 0.0722*lb;
+    nr=gray; ng=gray; nb=gray;
+  } else if (type === 'protanomaly' || type === 'deuteranomaly' || type === 'tritanomaly') {
+    // Anomalous trichromacy: blend between normal and full dichromacy at ~60% severity
+    const baseType = type.replace('anomaly','opia');
+    const mx = matrices[baseType];
+    const severity = 0.6;
+    const dr = mx[0]*lr + mx[1]*lg + mx[2]*lb;
+    const dg = mx[3]*lr + mx[4]*lg + mx[5]*lb;
+    const db = mx[6]*lr + mx[7]*lg + mx[8]*lb;
+    nr = lr + (dr - lr) * severity;
+    ng = lg + (dg - lg) * severity;
+    nb = lb + (db - lb) * severity;
+  } else if (matrices[type]) {
+    const mx = matrices[type];
+    nr = mx[0]*lr + mx[1]*lg + mx[2]*lb;
+    ng = mx[3]*lr + mx[4]*lg + mx[5]*lb;
+    nb = mx[6]*lr + mx[7]*lg + mx[8]*lb;
+  } else {
+    nr=lr; ng=lg; nb=lb;
+  }
+
+  const delin = v => v <= 0.0031308 ? 12.92*v : 1.055*Math.pow(v, 1/2.4) - 0.055;
+  return [
+    clamp(round(delin(Math.max(0,nr))*255),0,255),
+    clamp(round(delin(Math.max(0,ng))*255),0,255),
+    clamp(round(delin(Math.max(0,nb))*255),0,255)
+  ];
+}
+
+// Color difference (CIE76 Delta E approximation)
+function colorDiff(rgb1, rgb2) {
+  return Math.sqrt(
+    Math.pow(rgb1[0]-rgb2[0], 2) +
+    Math.pow(rgb1[1]-rgb2[1], 2) +
+    Math.pow(rgb1[2]-rgb2[2], 2)
+  );
+}
+
+// ===== WCAG CONTRAST =====
+function luminance(r, g, b) {
+  const [rs,gs,bs] = [r,g,b].map(v => {
+    v /= 255;
+    return v <= 0.04045 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4);
+  });
+  return 0.2126*rs + 0.7152*gs + 0.0722*bs;
+}
+
+function contrastRatio(rgb1, rgb2) {
+  const l1 = luminance(...rgb1);
+  const l2 = luminance(...rgb2);
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+// ===== HARMONIES =====
+function getHarmonies(h, s, l) {
+  const wrap = v => ((v%360)+360)%360;
+  return {
+    complementary: [[h,s,l], [wrap(h+180),s,l]],
+    analogous: [[wrap(h-30),s,l], [h,s,l], [wrap(h+30),s,l]],
+    triadic: [[h,s,l], [wrap(h+120),s,l], [wrap(h+240),s,l]],
+    splitComplementary: [[h,s,l], [wrap(h+150),s,l], [wrap(h+210),s,l]],
+    tetradic: [[h,s,l], [wrap(h+90),s,l], [wrap(h+180),s,l], [wrap(h+270),s,l]]
+  };
+}
+
+// ===== STATE =====
+let currentRgb = [108, 92, 231];
+let history = JSON.parse(localStorage.getItem('colorlab_history') || '[]');
+let cssVars = [
+  { name: 'primary', hex: '#6c5ce7' },
+  { name: 'secondary', hex: '#a29bfe' },
+  { name: 'accent', hex: '#fd79a8' }
+];
+let wheelDragging = false;
+
+// ===== UI UPDATE =====
+function updateAll(rgb, addToHistory=true) {
+  if (!rgb) return;
+  currentRgb = rgb;
+  const [r,g,b] = rgb;
+  const hex = rgbToHex(r,g,b);
+  const [h,s,l] = rgbToHsl(r,g,b);
+  const [hv,sv,vv] = rgbToHsv(r,g,b);
+  const [c,m,y,k] = rgbToCmyk(r,g,b);
+
+  document.getElementById('mainPreview').style.backgroundColor = hex;
+  document.getElementById('previewHex').textContent = hex;
+  document.getElementById('nativePicker').value = hex;
+
+  document.getElementById('fmtHex').textContent = hex;
+  document.getElementById('fmtRgb').textContent = 'rgb(' + r + ', ' + g + ', ' + b + ')';
+  document.getElementById('fmtHsl').textContent = 'hsl(' + h + ', ' + s + '%, ' + l + '%)';
+  document.getElementById('fmtHsv').textContent = 'hsv(' + hv + ', ' + sv + '%, ' + vv + '%)';
+  document.getElementById('fmtCmyk').textContent = 'cmyk(' + c + '%, ' + m + '%, ' + y + '%, ' + k + '%)';
+  document.getElementById('fmtHex8').textContent = hex + 'ff';
+  document.getElementById('fmtInt').textContent = rgbToInt(r,g,b).toString();
+  document.getElementById('fmtOklch').textContent = rgbToOklch(r,g,b);
+  document.getElementById('fmtRgbPct').textContent = rgbToPercentRgb(r,g,b);
+
+  document.getElementById('sliderH').value = h;
+  document.getElementById('sliderS').value = s;
+  document.getElementById('sliderL').value = l;
+  document.getElementById('valH').textContent = h + '\u00B0';
+  document.getElementById('valS').textContent = s + '%';
+  document.getElementById('valL').textContent = l + '%';
+
+  drawWheel(h, s, l);
+  updateHarmonies(h, s, l);
+  updateSimulator(r, g, b);
+  updateShadesTints(r, g, b);
+  updateColorInfo(r, g, b);
+
+  document.getElementById('contrastBg').value = hex;
+  document.getElementById('contrastBgPick').value = hex;
+  checkContrast();
+
+  if (addToHistory) addHistory(hex);
+  updateCssOutput();
+
+  // Mixer sync
+  document.getElementById('mixColorA').value = hex;
+  updateMixer();
+
+  // Gradient first stop
+  if (gradientStops.length > 0) {
+    gradientStops[0].color = hex;
+    renderGradientStops();
+    updateGradient();
+  }
+}
+
+function updateHarmonies(h, s, l) {
+  const harms = getHarmonies(h, s, l);
+  const render = (id, colors) => {
+    const el = document.getElementById(id);
+    el.innerHTML = colors.map(([ch,cs,cl]) => {
+      const rgb = hslToRgb(ch,cs,cl);
+      const hex = rgbToHex(...rgb);
+      return '<div class="swatch" style="background:' + hex + '" onclick="setColor(\'' + hex + '\')" title="' + hex + '"><span class="swatch-tip">' + hex + '</span></div>';
+    }).join('');
+  };
+  render('harmComp', harms.complementary);
+  render('harmAnalog', harms.analogous);
+  render('harmTriad', harms.triadic);
+  render('harmSplit', harms.splitComplementary);
+  render('harmTetra', harms.tetradic);
+}
+
+function updateSimulator(r, g, b) {
+  const types = [
+    { id: 'normal', label: 'Normal Vision', info: 'Full color vision', pct: '~92%' },
+    { id: 'protanopia', label: 'Protanopia', info: 'No red cones (L-cones)', pct: '~1.3%' },
+    { id: 'protanomaly', label: 'Protanomaly', info: 'Weak red cones (partial)', pct: '~1.3%' },
+    { id: 'deuteranopia', label: 'Deuteranopia', info: 'No green cones (M-cones)', pct: '~1.2%' },
+    { id: 'deuteranomaly', label: 'Deuteranomaly', info: 'Weak green cones (partial)', pct: '~5%' },
+    { id: 'tritanopia', label: 'Tritanopia', info: 'No blue cones (S-cones)', pct: '~0.001%' },
+    { id: 'tritanomaly', label: 'Tritanomaly', info: 'Weak blue cones (partial)', pct: '~0.01%' },
+    { id: 'achromatopsia', label: 'Achromatopsia', info: 'Complete color blindness', pct: '~0.003%' },
+  ];
+  const originalRgb = [r,g,b];
+  const grid = document.getElementById('simGrid');
+  grid.innerHTML = types.map(t => {
+    const sim = t.id === 'normal' ? [r,g,b] : simulateCB(r,g,b,t.id);
+    const hex = rgbToHex(...sim);
+    const origHex = rgbToHex(r,g,b);
+    const diff = t.id === 'normal' ? 0 : round(colorDiff(originalRgb, sim));
+    const diffClass = diff < 20 ? 'low' : diff < 60 ? 'med' : 'high';
+    const diffLabel = diff < 20 ? 'Minimal change' : diff < 60 ? 'Moderate shift' : 'Significant shift';
+    return '<div class="sim-card" onclick="setColor(\'' + hex + '\')" title="Click to use this color">' +
+      '<div class="sim-swatch" style="background:' + hex + '">' +
+        (t.id !== 'normal' ? '<div class="sim-compare" style="background:' + origHex + '"></div>' : '') +
+      '</div>' +
+      '<div class="sim-label">' + t.label + '</div>' +
+      '<div class="sim-hex">' + hex + '</div>' +
+      '<div class="sim-info">' + t.info + ' (' + t.pct + ' of people)</div>' +
+      (t.id !== 'normal' ? '<span class="sim-diff ' + diffClass + '">\u0394E ' + diff + ' - ' + diffLabel + '</span>' : '') +
+    '</div>';
+  }).join('');
+}
+
+// ===== COLOR WHEEL =====
+function drawWheel(activeH, activeS, activeL) {
+  const canvas = document.getElementById('wheelCanvas');
+  const ctx = canvas.getContext('2d');
+  const cx = canvas.width/2, cy = canvas.height/2, radius = 100;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for (let angle=0; angle<360; angle+=1) {
+    const startAngle = (angle-1) * Math.PI/180;
+    const endAngle = (angle+1) * Math.PI/180;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, startAngle, endAngle);
+    ctx.arc(cx, cy, radius-20, endAngle, startAngle, true);
+    ctx.closePath();
+    ctx.fillStyle = 'hsl(' + angle + ', ' + activeS + '%, ' + activeL + '%)';
+    ctx.fill();
+  }
+  const indAngle = (activeH - 90) * Math.PI / 180;
+  const indR = radius - 10;
+  const indX = cx + indR * Math.cos(indAngle);
+  const indY = cy + indR * Math.sin(indAngle);
+  ctx.beginPath();
+  ctx.arc(indX, indY, 7, 0, Math.PI*2);
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.fillStyle = 'hsl(' + activeH + ', ' + activeS + '%, ' + activeL + '%)';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius-28, 0, Math.PI*2);
+  ctx.fillStyle = rgbToHex(...currentRgb);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+}
+
+const wheelCanvas = document.getElementById('wheelCanvas');
+function handleWheelEvent(e) {
+  const rect = wheelCanvas.getBoundingClientRect();
+  const x = (e.clientX || e.touches[0].clientX) - rect.left;
+  const y = (e.clientY || e.touches[0].clientY) - rect.top;
+  const cx = rect.width/2, cy = rect.height/2;
+  const dx = x-cx, dy = y-cy;
+  const dist = Math.sqrt(dx*dx + dy*dy);
+  const scaleX = wheelCanvas.width / rect.width;
+  const outerR = 100 * (1/scaleX);
+  const innerR = 72 * (1/scaleX);
+  if (dist >= innerR && dist <= outerR + 5) {
+    let angle = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+    if (angle < 0) angle += 360;
+    const h = round(angle);
+    const s = +document.getElementById('sliderS').value;
+    const l = +document.getElementById('sliderL').value;
+    const rgb = hslToRgb(h, s, l);
+    updateAll(rgb);
+  }
+}
+wheelCanvas.addEventListener('mousedown', e => { wheelDragging = true; handleWheelEvent(e); });
+document.addEventListener('mousemove', e => { if (wheelDragging) handleWheelEvent(e); });
+document.addEventListener('mouseup', () => { wheelDragging = false; });
+wheelCanvas.addEventListener('touchstart', e => { e.preventDefault(); wheelDragging = true; handleWheelEvent(e); }, {passive:false});
+document.addEventListener('touchmove', e => { if (wheelDragging) handleWheelEvent(e); }, {passive:false});
+document.addEventListener('touchend', () => { wheelDragging = false; });
+
+// ===== CONTRAST CHECKER =====
+function checkContrast() {
+  const fgStr = document.getElementById('contrastFg').value;
+  const bgStr = document.getElementById('contrastBg').value;
+  const fg = parseColor(fgStr);
+  const bg = parseColor(bgStr);
+  if (!fg || !bg) {
+    document.getElementById('contrastRatioVal').textContent = '--';
+    return;
+  }
+  const ratio = contrastRatio(fg, bg);
+  const ratioStr = ratio.toFixed(2);
+  document.getElementById('contrastRatioVal').textContent = ratioStr + ':1';
+  const checks = [
+    { id: 'badgeAAnorm', label: 'AA Normal', threshold: 4.5 },
+    { id: 'badgeAAlarge', label: 'AA Large', threshold: 3 },
+    { id: 'badgeAAAnorm', label: 'AAA Normal', threshold: 7 },
+    { id: 'badgeAAAlarge', label: 'AAA Large', threshold: 4.5 },
+  ];
+  checks.forEach(c => {
+    const el = document.getElementById(c.id);
+    const pass = ratio >= c.threshold;
+    el.className = 'badge ' + (pass ? 'pass' : 'fail');
+    el.textContent = c.label + ': ' + (pass ? 'PASS' : 'FAIL');
+  });
+  const preview = document.getElementById('contrastPreview');
+  preview.style.backgroundColor = rgbToHex(...bg);
+  preview.style.color = rgbToHex(...fg);
+  document.getElementById('contrastFgPick').value = rgbToHex(...fg);
+  document.getElementById('contrastBgPick').value = rgbToHex(...bg);
+}
+
+// ===== CSS VARIABLE GENERATOR =====
+function renderCssVars() {
+  const container = document.getElementById('cssVarList');
+  container.innerHTML = cssVars.map((v, i) =>
+    '<div class="css-var-row">' +
+      '<div class="css-var-swatch" style="background:' + v.hex + '"></div>' +
+      '<div class="css-var-name">' +
+        '<input type="text" value="' + v.name + '" onchange="cssVars[' + i + '].name=this.value;updateCssOutput()" placeholder="variable-name" style="display:inline;width:45%">' +
+        '<input type="text" value="' + v.hex + '" onchange="cssVars[' + i + '].hex=this.value;this.parentElement.parentElement.querySelector(\'.css-var-swatch\').style.background=this.value;updateCssOutput()" placeholder="#hex" style="display:inline;width:45%">' +
+      '</div>' +
+      '<button class="btn sm" onclick="cssVars[' + i + '].hex=rgbToHex(...currentRgb);renderCssVars();updateCssOutput()" title="Use current color">&#127912;</button>' +
+    '</div>'
+  ).join('');
+}
+
+function updateCssOutput() {
+  const lines = cssVars.map(v => '  --' + v.name + ': ' + v.hex + ';');
+  document.getElementById('cssOutput').textContent = ':root {\n' + lines.join('\n') + '\n}';
+}
+
+function addCssVar() {
+  cssVars.push({ name: 'color-' + (cssVars.length+1), hex: rgbToHex(...currentRgb) });
+  renderCssVars();
+  updateCssOutput();
+}
+
+function removeCssVar() {
+  if (cssVars.length > 1) {
+    cssVars.pop();
+    renderCssVars();
+    updateCssOutput();
+  }
+}
+
+function copyCssOutput() {
+  const text = document.getElementById('cssOutput').textContent;
+  navigator.clipboard.writeText(text).then(() => showToast('CSS copied!'));
+}
+
+// ===== HISTORY =====
+function addHistory(hex) {
+  hex = hex.toLowerCase();
+  history = history.filter(h => h !== hex);
+  history.unshift(hex);
+  if (history.length > 50) history.pop();
+  localStorage.setItem('colorlab_history', JSON.stringify(history));
+  renderHistory();
+}
+
+function renderHistory() {
+  const grid = document.getElementById('historyGrid');
+  grid.innerHTML = history.map(hex =>
+    '<div class="history-swatch" style="background:' + hex + '" onclick="setColor(\'' + hex + '\')" title="' + hex + '"></div>'
+  ).join('');
+  document.getElementById('historyCount').textContent = history.length + ' color' + (history.length!==1?'s':'') + ' saved';
+}
+
+function clearHistory() {
+  history = [];
+  localStorage.removeItem('colorlab_history');
+  renderHistory();
+  showToast('History cleared');
+}
+
+// ===== NAMED COLORS GRID =====
+function renderNamedColors() {
+  const popular = [
+    'red','coral','tomato','orangered','orange','gold','yellow','chartreuse','limegreen',
+    'green','teal','cyan','deepskyblue','dodgerblue','royalblue','blue','indigo','purple',
+    'magenta','deeppink','hotpink','pink','crimson','maroon','brown','sienna','peru',
+    'chocolate','tan','khaki','olive','darkolivegreen','darkgreen','darkslategray',
+    'midnightblue','navy','slateblue','mediumpurple','blueviolet','darkviolet',
+    'orchid','plum','violet','lavender','salmon','lightsalmon','lightcoral','mistyrose',
+    'white','silver','gray','dimgray','black'
+  ];
+  const grid = document.getElementById('namedColorsGrid');
+  grid.innerHTML = popular.map(name => {
+    const rgb = CSS_COLORS[name];
+    const hex = rgbToHex(...rgb);
+    return '<div class="named-chip" onclick="setColor(\'' + name + '\')">' +
+      '<div class="nc-swatch" style="background:' + hex + '"></div>' +
+      '<span>' + name + '</span></div>';
+  }).join('');
+}
+
+// ===== UTILITIES =====
+function setColor(str) {
+  const rgb = parseColor(str);
+  if (rgb) {
+    document.getElementById('colorInput').value = str;
+    updateAll(rgb);
+  }
+}
+
+function copyFormat(id) {
+  const text = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).then(() => showToast('Copied: ' + text));
+}
+
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// ===== EVENT LISTENERS =====
+document.getElementById('colorInput').addEventListener('input', e => {
+  const rgb = parseColor(e.target.value);
+  if (rgb) updateAll(rgb);
+});
+
+document.getElementById('nativePicker').addEventListener('input', e => {
+  const rgb = parseColor(e.target.value);
+  if (rgb) {
+    document.getElementById('colorInput').value = e.target.value;
+    updateAll(rgb);
+  }
+});
+
+['sliderH','sliderS','sliderL'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => {
+    const h = +document.getElementById('sliderH').value;
+    const s = +document.getElementById('sliderS').value;
+    const l = +document.getElementById('sliderL').value;
+    const rgb = hslToRgb(h, s, l);
+    document.getElementById('colorInput').value = rgbToHex(...rgb);
+    updateAll(rgb);
+  });
+});
+
+document.getElementById('contrastFg').addEventListener('input', checkContrast);
+document.getElementById('contrastBg').addEventListener('input', checkContrast);
+document.getElementById('contrastFgPick').addEventListener('input', e => {
+  document.getElementById('contrastFg').value = e.target.value;
+  checkContrast();
+});
+document.getElementById('contrastBgPick').addEventListener('input', e => {
+  document.getElementById('contrastBg').value = e.target.value;
+  checkContrast();
+});
+
+// ===== SHADES & TINTS =====
+function updateShadesTints(r, g, b) {
+  const [h, s, l] = rgbToHsl(r, g, b);
+  const tintStrip = document.getElementById('tintStrip');
+  let tintHtml = '';
+  for (let i = 0; i <= 10; i++) {
+    const newL = l + (100 - l) * (i / 10);
+    const tRgb = hslToRgb(h, s, round(newL));
+    const hex = rgbToHex(...tRgb);
+    tintHtml += '<div class="shade-cell" style="background:' + hex + '" onclick="setColor(\'' + hex + '\')" title="' + hex + '"><span class="shade-label">' + (i*10) + '%</span></div>';
+  }
+  tintStrip.innerHTML = tintHtml;
+
+  const shadeStrip = document.getElementById('shadeStrip');
+  let shadeHtml = '';
+  for (let i = 0; i <= 10; i++) {
+    const newL = l * (1 - i / 10);
+    const sRgb = hslToRgb(h, s, round(newL));
+    const hex = rgbToHex(...sRgb);
+    shadeHtml += '<div class="shade-cell" style="background:' + hex + '" onclick="setColor(\'' + hex + '\')" title="' + hex + '"><span class="shade-label">' + (i*10) + '%</span></div>';
+  }
+  shadeStrip.innerHTML = shadeHtml;
+
+  const toneStrip = document.getElementById('toneStrip');
+  let toneHtml = '';
+  for (let i = 0; i <= 10; i++) {
+    const newS = s * (1 - i / 10);
+    const toRgb = hslToRgb(h, round(newS), l);
+    const hex = rgbToHex(...toRgb);
+    toneHtml += '<div class="shade-cell" style="background:' + hex + '" onclick="setColor(\'' + hex + '\')" title="' + hex + '"><span class="shade-label">' + (i*10) + '%</span></div>';
+  }
+  toneStrip.innerHTML = toneHtml;
+}
+
+// ===== GRADIENT GENERATOR =====
+let gradientType = 'linear';
+let gradientStops = [];
+
+const GRADIENT_PRESETS = [
+  {name:'Sunset', stops:[{color:'#ff6b6b',position:0},{color:'#ffd93d',position:50},{color:'#6bcb77',position:100}]},
+  {name:'Ocean', stops:[{color:'#0f3443',position:0},{color:'#34e89e',position:100}]},
+  {name:'Purple Haze', stops:[{color:'#7303c0',position:0},{color:'#ec38bc',position:50},{color:'#fdeff9',position:100}]},
+  {name:'Midnight', stops:[{color:'#0f0c29',position:0},{color:'#302b63',position:50},{color:'#24243e',position:100}]},
+  {name:'Fire', stops:[{color:'#f12711',position:0},{color:'#f5af19',position:100}]},
+  {name:'Emerald', stops:[{color:'#43cea2',position:0},{color:'#185a9d',position:100}]},
+  {name:'Candy', stops:[{color:'#fc5c7d',position:0},{color:'#6a82fb',position:100}]},
+  {name:'Arctic', stops:[{color:'#c2e9fb',position:0},{color:'#a1c4fd',position:100}]},
+  {name:'Neon', stops:[{color:'#00f260',position:0},{color:'#0575e6',position:100}]},
+  {name:'Warm', stops:[{color:'#f83600',position:0},{color:'#f9d423',position:100}]},
+];
+
+function renderGradientPresets() {
+  const container = document.getElementById('gradientPresets');
+  container.innerHTML = GRADIENT_PRESETS.map((p, i) => {
+    const css = p.stops.map(s => s.color + ' ' + s.position + '%').join(', ');
+    return '<div class="gradient-preset" style="background:linear-gradient(135deg, ' + css + ')" onclick="applyGradientPreset(' + i + ')" title="' + p.name + '"></div>';
+  }).join('');
+}
+
+function applyGradientPreset(index) {
+  const preset = GRADIENT_PRESETS[index];
+  gradientStops = preset.stops.map(s => ({...s}));
+  renderGradientStops();
+  updateGradient();
+  showToast('Preset: ' + preset.name);
+}
+
+function initGradientStops() {
+  const [h, s, l] = rgbToHsl(...currentRgb);
+  const compRgb = hslToRgb((h + 180) % 360, s, l);
+  gradientStops = [
+    { color: rgbToHex(...currentRgb), position: 0 },
+    { color: rgbToHex(...compRgb), position: 100 }
+  ];
+}
+
+function renderGradientStops() {
+  const container = document.getElementById('gradientStops');
+  container.innerHTML = gradientStops.map((stop, i) =>
+    '<div class="gradient-stop">' +
+      '<input type="color" value="' + stop.color + '" onchange="gradientStops[' + i + '].color=this.value;updateGradient()">' +
+      '<input type="number" value="' + stop.position + '" min="0" max="100" onchange="gradientStops[' + i + '].position=+this.value;updateGradient()">%' +
+    '</div>'
+  ).join('');
+}
+
+function setGradientType(type) {
+  gradientType = type;
+  document.querySelectorAll('.gradient-type-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('gt' + type.charAt(0).toUpperCase() + type.slice(1)).classList.add('active');
+  updateGradient();
+}
+
+function addGradientStop() {
+  const lastPos = gradientStops.length > 0 ? gradientStops[gradientStops.length - 1].position : 0;
+  gradientStops.push({ color: rgbToHex(...currentRgb), position: Math.min(lastPos + 25, 100) });
+  renderGradientStops();
+  updateGradient();
+}
+
+function removeGradientStop() {
+  if (gradientStops.length > 2) {
+    gradientStops.pop();
+    renderGradientStops();
+    updateGradient();
+  }
+}
+
+function updateGradient() {
+  const sorted = [...gradientStops].sort((a, b) => a.position - b.position);
+  const stopsStr = sorted.map(s => s.color + ' ' + s.position + '%').join(', ');
+  const angle = document.getElementById('gradientAngle').value;
+  let css;
+  switch (gradientType) {
+    case 'linear': css = 'linear-gradient(' + angle + 'deg, ' + stopsStr + ')'; break;
+    case 'radial': css = 'radial-gradient(circle, ' + stopsStr + ')'; break;
+    case 'conic': css = 'conic-gradient(from ' + angle + 'deg, ' + stopsStr + ')'; break;
+  }
+  document.getElementById('gradientPreview').style.background = css;
+  document.getElementById('gradientCode').textContent = 'background: ' + css + ';';
+}
+
+function copyGradient() {
+  const text = document.getElementById('gradientCode').textContent;
+  navigator.clipboard.writeText(text).then(() => showToast('Gradient CSS copied!'));
+}
+
+// ===== EXPORT =====
+function exportPalette() {
+  const [h, s, l] = rgbToHsl(...currentRgb);
+  const harms = getHarmonies(h, s, l);
+  const allColors = {};
+  allColors['Current'] = rgbToHex(...currentRgb);
+  harms.complementary.forEach((c, i) => allColors['Complementary-' + (i+1)] = rgbToHex(...hslToRgb(...c)));
+  harms.analogous.forEach((c, i) => allColors['Analogous-' + (i+1)] = rgbToHex(...hslToRgb(...c)));
+  harms.triadic.forEach((c, i) => allColors['Triadic-' + (i+1)] = rgbToHex(...hslToRgb(...c)));
+
+  let output = '/* ColorLab Palette Export */\n:root {\n';
+  for (const [name, hex] of Object.entries(allColors)) {
+    output += '  --' + name.toLowerCase().replace(/\s+/g, '-') + ': ' + hex + ';\n';
+  }
+  output += '}\n';
+  return output;
+}
+
+// ===== COLOR MIXER =====
+function mixColors(rgb1, rgb2, ratio) {
+  const t = ratio / 100;
+  return [
+    round(rgb1[0] + (rgb2[0] - rgb1[0]) * t),
+    round(rgb1[1] + (rgb2[1] - rgb1[1]) * t),
+    round(rgb1[2] + (rgb2[2] - rgb1[2]) * t)
+  ];
+}
+
+function updateMixer() {
+  const a = parseColor(document.getElementById('mixColorA').value);
+  const b = parseColor(document.getElementById('mixColorB').value);
+  const ratio = +document.getElementById('mixRatio').value;
+  document.getElementById('mixRatioVal').textContent = ratio + '%';
+  if (!a || !b) return;
+  const hexA = rgbToHex(...a);
+  const hexB = rgbToHex(...b);
+  const result = mixColors(a, b, ratio);
+  const hexResult = rgbToHex(...result);
+  document.getElementById('mixSwatchA').style.background = hexA;
+  document.getElementById('mixSwatchA').textContent = hexA;
+  document.getElementById('mixSwatchB').style.background = hexB;
+  document.getElementById('mixSwatchB').textContent = hexB;
+  document.getElementById('mixSwatchResult').style.background = hexResult;
+  document.getElementById('mixSwatchResult').textContent = hexResult;
+  document.getElementById('mixPickA').value = hexA;
+  document.getElementById('mixPickB').value = hexB;
+  const stepsEl = document.getElementById('mixSteps');
+  let stepsHtml = '';
+  for (let i = 0; i <= 10; i++) {
+    const stepRgb = mixColors(a, b, i * 10);
+    const stepHex = rgbToHex(...stepRgb);
+    stepsHtml += '<div style="flex:1;height:32px;background:' + stepHex + ';cursor:pointer" onclick="setColor(\'' + stepHex + '\')" title="' + stepHex + ' (' + (i*10) + '%)"></div>';
+  }
+  stepsEl.innerHTML = stepsHtml;
+}
+
+function useMixResult() {
+  const a = parseColor(document.getElementById('mixColorA').value);
+  const b = parseColor(document.getElementById('mixColorB').value);
+  const ratio = +document.getElementById('mixRatio').value;
+  if (a && b) {
+    const result = mixColors(a, b, ratio);
+    document.getElementById('colorInput').value = rgbToHex(...result);
+    updateAll(result);
+    showToast('Mixed color applied!');
+  }
+}
+
+document.getElementById('mixColorA').addEventListener('input', updateMixer);
+document.getElementById('mixColorB').addEventListener('input', updateMixer);
+document.getElementById('mixRatio').addEventListener('input', updateMixer);
+document.getElementById('mixPickA').addEventListener('input', e => {
+  document.getElementById('mixColorA').value = e.target.value;
+  updateMixer();
+});
+document.getElementById('mixPickB').addEventListener('input', e => {
+  document.getElementById('mixColorB').value = e.target.value;
+  updateMixer();
+});
+
+// ===== COLOR INFO =====
+function getColorTemperature(r, g, b) {
+  const warmth = (r * 2 + g) / (b * 2 + g + 1);
+  if (warmth > 1.5) return 'Warm';
+  if (warmth < 0.7) return 'Cool';
+  return 'Neutral';
+}
+
+function getColorName(r, g, b) {
+  let closest = '';
+  let minDist = Infinity;
+  for (const [name, [cr, cg, cb]] of Object.entries(CSS_COLORS)) {
+    const dist = Math.sqrt((r-cr)**2 + (g-cg)**2 + (b-cb)**2);
+    if (dist < minDist) { minDist = dist; closest = name; }
+  }
+  return closest;
+}
+
+function getBrightness(r, g, b) {
+  return round(0.2126 * r + 0.7152 * g + 0.0722 * b);
+}
+
+function isWebSafe(r, g, b) {
+  const vals = [0, 51, 102, 153, 204, 255];
+  return vals.includes(r) && vals.includes(g) && vals.includes(b);
+}
+
+function updateColorInfo(r, g, b) {
+  const [h, s, l] = rgbToHsl(r, g, b);
+  const brightness = getBrightness(r, g, b);
+  const temp = getColorTemperature(r, g, b);
+  const closestName = getColorName(r, g, b);
+  const lum = luminance(r, g, b);
+  const webSafe = isWebSafe(r, g, b);
+  const infoItems = [
+    { label: 'Closest CSS Name', value: closestName },
+    { label: 'Temperature', value: temp },
+    { label: 'Perceived Brightness', value: brightness + '/255 (' + (brightness > 127 ? 'Light' : 'Dark') + ')' },
+    { label: 'Relative Luminance', value: lum.toFixed(4) },
+    { label: 'Web Safe', value: webSafe ? 'Yes \u2713' : 'No' },
+    { label: 'Hue Category', value: h < 15 ? 'Red' : h < 45 ? 'Orange' : h < 75 ? 'Yellow' : h < 150 ? 'Green' : h < 210 ? 'Cyan' : h < 270 ? 'Blue' : h < 330 ? 'Purple' : 'Red' },
+    { label: 'Saturation Level', value: s < 10 ? 'Achromatic' : s < 30 ? 'Muted' : s < 60 ? 'Moderate' : s < 85 ? 'Vivid' : 'Pure' },
+    { label: 'Lightness Level', value: l < 15 ? 'Very Dark' : l < 30 ? 'Dark' : l < 45 ? 'Medium Dark' : l < 55 ? 'Medium' : l < 70 ? 'Medium Light' : l < 85 ? 'Light' : 'Very Light' },
+  ];
+  document.getElementById('colorInfo').innerHTML = infoItems.map(item =>
+    '<div style="padding:0.5rem;background:var(--bg3);border-radius:var(--radius-sm)">' +
+      '<div style="font-size:0.7rem;color:var(--text3);text-transform:uppercase;font-weight:600;margin-bottom:2px">' + item.label + '</div>' +
+      '<div style="font-size:0.9rem;color:var(--text);font-weight:500">' + item.value + '</div>' +
+    '</div>'
+  ).join('');
+}
+
+// ===== IMAGE COLOR PICKER =====
+let imgData = null;     // ImageData from the loaded image
+let imgPickedColors = [];
+let imgDominantPalette = [];
+
+const imgDropZone = document.getElementById('imgDropZone');
+const imgFileInput = document.getElementById('imgFileInput');
+const imgCanvasWrap = document.getElementById('imgCanvasWrap');
+const imgCanvas = document.getElementById('imgCanvas');
+const imgCtx = imgCanvas.getContext('2d', { willReadFrequently: true });
+const imgLoupe = document.getElementById('imgLoupe');
+const loupeCanvas = document.getElementById('loupeCanvas');
+const loupeCtx = loupeCanvas.getContext('2d');
+
+// Drag and drop
+imgDropZone.addEventListener('dragover', e => {
+  e.preventDefault();
+  imgDropZone.classList.add('dragover');
+});
+imgDropZone.addEventListener('dragleave', () => {
+  imgDropZone.classList.remove('dragover');
+});
+imgDropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  imgDropZone.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) loadImageFile(file);
+});
+
+imgFileInput.addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (file) loadImageFile(file);
+});
+
+// Also handle paste
+document.addEventListener('paste', e => {
+  const items = e.clipboardData.items;
+  for (let i = 0; i < items.length; i++) {
+    if (items[i].type.startsWith('image/')) {
+      const file = items[i].getAsFile();
+      loadImageFile(file);
+      showToast('Image pasted!');
+      break;
+    }
+  }
+});
+
+function loadImageFile(file) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      // Scale down if too large, max 800px wide
+      const maxW = 800;
+      let w = img.width, h = img.height;
+      if (w > maxW) {
+        h = Math.round(h * (maxW / w));
+        w = maxW;
+      }
+      imgCanvas.width = w;
+      imgCanvas.height = h;
+      imgCtx.drawImage(img, 0, 0, w, h);
+      imgData = imgCtx.getImageData(0, 0, w, h);
+
+      imgDropZone.style.display = 'none';
+      imgCanvasWrap.style.display = 'block';
+      document.getElementById('imgToolbar').style.display = 'flex';
+
+      // Extract dominant palette
+      extractDominantPalette();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// Get pixel color at canvas coordinates
+function getPixelAt(x, y) {
+  if (!imgData) return null;
+  const w = imgData.width;
+  const px = clamp(Math.round(x), 0, imgData.width - 1);
+  const py = clamp(Math.round(y), 0, imgData.height - 1);
+  const idx = (py * w + px) * 4;
+  return [imgData.data[idx], imgData.data[idx+1], imgData.data[idx+2]];
+}
+
+// Mouse/touch handlers on canvas
+imgCanvas.addEventListener('mousemove', handleImgHover);
+imgCanvas.addEventListener('click', handleImgClick);
+imgCanvas.addEventListener('mouseleave', () => {
+  imgLoupe.style.display = 'none';
+  document.getElementById('imgCrosshair').style.display = 'none';
+});
+
+imgCanvas.addEventListener('touchstart', e => { e.preventDefault(); }, {passive:false});
+imgCanvas.addEventListener('touchmove', e => {
+  e.preventDefault();
+  const touch = e.touches[0];
+  const fakeEvent = { clientX: touch.clientX, clientY: touch.clientY, offsetX: 0, offsetY: 0 };
+  const rect = imgCanvas.getBoundingClientRect();
+  fakeEvent.offsetX = touch.clientX - rect.left;
+  fakeEvent.offsetY = touch.clientY - rect.top;
+  handleImgHover(fakeEvent);
+}, {passive:false});
+imgCanvas.addEventListener('touchend', e => {
+  e.preventDefault();
+  const touch = e.changedTouches[0];
+  const rect = imgCanvas.getBoundingClientRect();
+  const fakeEvent = { offsetX: touch.clientX - rect.left, offsetY: touch.clientY - rect.top };
+  handleImgClick(fakeEvent);
+  imgLoupe.style.display = 'none';
+});
+
+function handleImgHover(e) {
+  if (!imgData) return;
+  const rect = imgCanvas.getBoundingClientRect();
+  const scaleX = imgCanvas.width / rect.width;
+  const scaleY = imgCanvas.height / rect.height;
+  // Use offsetX/Y for mouse events, calculate for touch
+  let offX, offY;
+  if (e.offsetX !== undefined) {
+    offX = e.offsetX;
+    offY = e.offsetY;
+  } else {
+    offX = e.clientX - rect.left;
+    offY = e.clientY - rect.top;
+  }
+  const cx = offX * scaleX;
+  const cy = offY * scaleY;
+  const rgb = getPixelAt(cx, cy);
+  if (!rgb) return;
+
+  // Crosshair
+  const ch = document.getElementById('imgCrosshair');
+  ch.style.display = 'block';
+  document.getElementById('chH').style.top = offY + 'px';
+  document.getElementById('chV').style.left = offX + 'px';
+
+  // Loupe: magnified view
+  const loupe = document.getElementById('imgLoupe');
+  loupe.style.display = 'block';
+  // Position loupe offset from cursor
+  let lx = offX + 20, ly = offY - 90;
+  if (lx + 80 > rect.width) lx = offX - 100;
+  if (ly < 0) ly = offY + 20;
+  loupe.style.left = lx + 'px';
+  loupe.style.top = ly + 'px';
+  loupe.style.borderColor = rgbToHex(...rgb);
+
+  // Draw magnified pixels in loupe
+  const lc = loupeCanvas;
+  const lctx = loupeCtx;
+  const zoom = 8;
+  const halfZoom = Math.floor(lc.width / zoom / 2);
+  lctx.clearRect(0, 0, lc.width, lc.height);
+  lctx.imageSmoothingEnabled = false;
+  // Source rect from original canvas
+  const sx = Math.round(cx) - halfZoom;
+  const sy = Math.round(cy) - halfZoom;
+  const sw = Math.ceil(lc.width / zoom);
+  const sh = Math.ceil(lc.height / zoom);
+  lctx.drawImage(imgCanvas, sx, sy, sw, sh, 0, 0, lc.width, lc.height);
+
+  // Draw center crosshair in loupe
+  const centerX = lc.width / 2;
+  const centerY = lc.height / 2;
+  lctx.strokeStyle = 'rgba(255,255,255,0.8)';
+  lctx.lineWidth = 1;
+  lctx.beginPath();
+  lctx.moveTo(centerX - 8, centerY);
+  lctx.lineTo(centerX + 8, centerY);
+  lctx.moveTo(centerX, centerY - 8);
+  lctx.lineTo(centerX, centerY + 8);
+  lctx.stroke();
+}
+
+function handleImgClick(e) {
+  if (!imgData) return;
+  const rect = imgCanvas.getBoundingClientRect();
+  const scaleX = imgCanvas.width / rect.width;
+  const scaleY = imgCanvas.height / rect.height;
+  const cx = e.offsetX * scaleX;
+  const cy = e.offsetY * scaleY;
+  const rgb = getPixelAt(cx, cy);
+  if (!rgb) return;
+
+  const hex = rgbToHex(...rgb);
+  imgPickedColors.push(hex);
+  renderPickedColors();
+  // Use this color
+  document.getElementById('colorInput').value = hex;
+  updateAll(rgb);
+  showToast('Picked: ' + hex);
+}
+
+function renderPickedColors() {
+  const container = document.getElementById('imgPickedColors');
+  container.innerHTML = imgPickedColors.map((hex, i) =>
+    '<div class="img-picked-color" onclick="setColor(\'' + hex + '\')" title="Click to use ' + hex + '">' +
+      '<div class="ipc-swatch" style="background:' + hex + '"></div>' +
+      '<span style="font-family:var(--mono)">' + hex + '</span>' +
+    '</div>'
+  ).join('');
+  const countEl = document.getElementById('imgPickCount');
+  if (countEl) countEl.textContent = imgPickedColors.length + ' picked';
+}
+
+function clearImagePicks() {
+  imgPickedColors = [];
+  renderPickedColors();
+  showToast('Picks cleared');
+}
+
+// ===== DOMINANT PALETTE EXTRACTION (k-means lite) =====
+function extractDominantPalette() {
+  if (!imgData) return;
+  const data = imgData.data;
+  const w = imgData.width, h = imgData.height;
+  const pixels = [];
+
+  // Sample every Nth pixel for performance
+  const step = Math.max(1, Math.floor((w * h) / 5000));
+  for (let i = 0; i < data.length; i += step * 4) {
+    const r = data[i], g = data[i+1], b = data[i+2], a = data[i+3];
+    if (a < 128) continue; // skip transparent
+    pixels.push([r, g, b]);
+  }
+
+  if (pixels.length < 10) return;
+
+  // Simple k-means with k=8
+  const k = 8;
+  let centroids = [];
+  // Initialize centroids spread across pixel indices
+  for (let i = 0; i < k; i++) {
+    centroids.push([...pixels[Math.floor(i * pixels.length / k)]]);
+  }
+
+  // 10 iterations
+  for (let iter = 0; iter < 10; iter++) {
+    const clusters = Array.from({length: k}, () => []);
+    for (const px of pixels) {
+      let minDist = Infinity, minIdx = 0;
+      for (let c = 0; c < k; c++) {
+        const d = (px[0]-centroids[c][0])**2 + (px[1]-centroids[c][1])**2 + (px[2]-centroids[c][2])**2;
+        if (d < minDist) { minDist = d; minIdx = c; }
+      }
+      clusters[minIdx].push(px);
+    }
+    for (let c = 0; c < k; c++) {
+      if (clusters[c].length === 0) continue;
+      const sum = [0, 0, 0];
+      for (const px of clusters[c]) {
+        sum[0] += px[0]; sum[1] += px[1]; sum[2] += px[2];
+      }
+      centroids[c] = [
+        Math.round(sum[0] / clusters[c].length),
+        Math.round(sum[1] / clusters[c].length),
+        Math.round(sum[2] / clusters[c].length)
+      ];
+    }
+  }
+
+  // Sort by luminance
+  centroids.sort((a, b) => luminance(...b) - luminance(...a));
+
+  // Remove near-duplicates
+  const palette = [centroids[0]];
+  for (let i = 1; i < centroids.length; i++) {
+    const isDuplicate = palette.some(p => colorDiff(p, centroids[i]) < 25);
+    if (!isDuplicate) palette.push(centroids[i]);
+  }
+
+  imgDominantPalette = palette.slice(0, 8);
+
+  // Render
+  const container = document.getElementById('imgDominantPalette');
+  const wrap = document.getElementById('imgDominantWrap');
+  wrap.style.display = 'block';
+  container.innerHTML = imgDominantPalette.map(rgb => {
+    const hex = rgbToHex(...rgb);
+    return '<div class="img-dominant-color" style="background:' + hex + '" onclick="setColor(\'' + hex + '\')" title="' + hex + '">' +
+      '<span class="dom-label">' + hex + '</span></div>';
+  }).join('');
+}
+
+// ===== RANDOM COLOR =====
+function randomColor() {
+  const r = Math.floor(Math.random()*256);
+  const g = Math.floor(Math.random()*256);
+  const b = Math.floor(Math.random()*256);
+  document.getElementById('colorInput').value = rgbToHex(r,g,b);
+  updateAll([r,g,b]);
+  showToast('Random color!');
+}
+
+// ===== KEYBOARD SHORTCUTS =====
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+    e.preventDefault();
+    document.getElementById('colorInput').focus();
+    document.getElementById('colorInput').select();
+  }
+  if (e.key === 'r' && !e.ctrlKey && !e.metaKey && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+    randomColor();
+  }
+  if (e.key === 'e' && !e.ctrlKey && !e.metaKey && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+    const output = exportPalette();
+    navigator.clipboard.writeText(output).then(() => showToast('Full palette exported to clipboard!'));
+  }
+});
+
+// ===== INIT =====
+renderNamedColors();
+renderHistory();
+renderCssVars();
+initGradientStops();
+renderGradientStops();
+renderGradientPresets();
+updateAll([108, 92, 231], false);
+</script>
+</body>
+</html>
